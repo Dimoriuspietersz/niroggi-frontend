@@ -1,0 +1,252 @@
+/* ============================================================================
+   Niroggi Coach — Brand Tokens (extends shadcn/ui base)
+   ----------------------------------------------------------------------------
+   Strategy: stay shadcn-neutral for surfaces, swap primary to brand purple,
+   add semantic status colors (success / warning / info) the SRS calls for,
+   and define sidebar themes the user can toggle via Tweaks.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  /* ── Brand ────────────────────────────────────────────────────────────── */
+  --brand-purple:        #7A00D8;
+  --brand-purple-hover:  #6A00BC;
+  --brand-purple-soft:   #F4E8FB;   /* very pale lavender — backgrounds, hover */
+  --brand-purple-tint:   #EDDBF7;   /* slightly stronger lavender — chips, fills */
+  --brand-purple-line:   #E2CFF0;   /* lavender border */
+  --brand-deep:          #331958;
+  --brand-deep-hover:    #422377;
+  --brand-deep-soft:     #ECE6F2;
+
+  /* override shadcn primary → brand purple */
+  --primary:             var(--brand-purple);
+  --primary-foreground:  #FFFFFF;
+  --ring:                var(--brand-purple);
+
+  /* Type — shadcn defaults to Geist; we use Plus Jakarta per brief */
+  --font-sans:    "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  /* Tone the text slightly warmer (matches healthcare wellness feel) */
+  --foreground:          #1F1B2E;
+  --muted-foreground:    #6B6580;
+  --card-foreground:     #1F1B2E;
+
+  /* Surfaces — keep mostly neutral; sidebar tinted via theme toggle */
+  --background:          #FFFFFF;
+  --card:                #FFFFFF;
+  --popover:             #FFFFFF;
+  --muted:               #F7F5FA;
+  --accent:              #F4F0F9;
+  --accent-foreground:   var(--brand-deep);
+  --secondary:           #F4F0F9;
+  --secondary-foreground: var(--brand-deep);
+
+  /* Borders softer / lavender-tinted */
+  --border:              #ECE6F2;
+  --input:               #E2DCEB;
+
+  /* ── Status palette ───────────────────────────────────────────────────── */
+  --success:        #15803D;
+  --success-bg:     #ECFDF3;
+  --success-border: #C6F0D6;
+
+  --warning:        #B25E09;
+  --warning-bg:     #FFF6E5;
+  --warning-border: #FBE2B0;
+
+  --danger:         #B42318;
+  --danger-bg:      #FEF2F2;
+  --danger-border:  #FBD2CB;
+  --destructive:    var(--danger);
+  --destructive-foreground: #FFFFFF;
+
+  --info:           #2E5AAC;
+  --info-bg:        #EEF3FD;
+  --info-border:    #CFDBF4;
+
+  /* ── Sidebar themes (swappable via .theme-* class on body) ────────────── */
+  /* Default: NEUTRAL */
+  --sidebar:                    #FBFAFD;
+  --sidebar-foreground:         #1F1B2E;
+  --sidebar-muted:              #756E89;
+  --sidebar-hover:              #F0EAF7;
+  --sidebar-active-bg:          var(--brand-purple-soft);
+  --sidebar-active-fg:          var(--brand-purple);
+  --sidebar-active-bar:         var(--brand-purple);
+  --sidebar-border:             #ECE6F2;
+  --sidebar-logo-filter:        none;
+
+  /* Header */
+  --header-bg:           #FFFFFF;
+  --header-border:       #ECE6F2;
+
+  /* Radius */
+  --radius:        0.625rem;
+  --radius-sm:     calc(var(--radius) * 0.6);
+  --radius-md:     calc(var(--radius) * 0.8);
+  --radius-lg:     var(--radius);
+  --radius-xl:     calc(var(--radius) * 1.4);
+  --radius-2xl:    calc(var(--radius) * 1.8);
+
+  /* Shadows tuned slightly warmer */
+  --shadow-xs: 0 1px 2px 0 rgba(51, 25, 88, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(51, 25, 88, 0.06), 0 1px 2px -1px rgba(51, 25, 88, 0.04);
+  --shadow-md: 0 4px 8px -2px rgba(51, 25, 88, 0.08), 0 2px 4px -2px rgba(51, 25, 88, 0.05);
+  --shadow-lg: 0 12px 20px -6px rgba(51, 25, 88, 0.12), 0 4px 8px -4px rgba(51, 25, 88, 0.06);
+  --shadow-xl: 0 24px 36px -10px rgba(51, 25, 88, 0.16), 0 8px 16px -6px rgba(51, 25, 88, 0.08);
+}
+
+/* ── Lavender theme — soft brand wash throughout ─────────────────────────── */
+body.theme-lavender {
+  --background: #FBF7FE;
+  --muted:      #F0E8F8;
+  --card:       #FFFFFF;
+  --sidebar:                    #F1E5F9;
+  --sidebar-foreground:         #2A1247;
+  --sidebar-muted:              #6F5B89;
+  --sidebar-hover:              #E5D2F2;
+  --sidebar-active-bg:          #FFFFFF;
+  --sidebar-active-fg:          var(--brand-purple);
+  --sidebar-active-bar:         var(--brand-purple);
+  --sidebar-border:             #E2CFF0;
+}
+
+/* ── Deep purple sidebar theme — premium clinical SaaS ───────────────────── */
+body.theme-deep {
+  --sidebar:                    var(--brand-deep);
+  --sidebar-foreground:         #FFFFFF;
+  --sidebar-muted:              #B7A6D1;
+  --sidebar-hover:              rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg:          rgba(255, 255, 255, 0.12);
+  --sidebar-active-fg:          #FFFFFF;
+  --sidebar-active-bar:         var(--brand-purple);
+  --sidebar-border:             rgba(255, 255, 255, 0.06);
+  --sidebar-logo-filter:        brightness(0) invert(1);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "ss02";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 14px;
+  line-height: 1.5;
+}
+button { font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--brand-purple-tint); color: var(--brand-deep); }
+
+/* Tighter heading tracking */
+h1, h2, h3, h4 { letter-spacing: -0.015em; margin: 0; }
+
+/* Utility scrollbar */
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #DDD5E8; border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+/* Focus visible */
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 35%, transparent);
+  border-radius: var(--radius-sm);
+}
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Reusable layout primitives ──────────────────────────────────────────── */
+.muted-text { color: var(--muted-foreground); }
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.stack-1 > * + * { margin-top: 4px; }
+.stack-2 > * + * { margin-top: 8px; }
+.stack-3 > * + * { margin-top: 12px; }
+.stack-4 > * + * { margin-top: 16px; }
+.stack-6 > * + * { margin-top: 24px; }
+
+/* ── Status badges ───────────────────────────────────────────────────────── */
+.nbadge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; line-height: 1;
+  padding: 5px 10px; border-radius: 9999px;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.nbadge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.nbadge-neutral { background: #F4F2F8; color: #524A66; border-color: #E5E0EE; }
+.nbadge-purple  { background: var(--brand-purple-soft); color: var(--brand-purple); border-color: var(--brand-purple-line); }
+.nbadge-deep    { background: var(--brand-deep-soft); color: var(--brand-deep); border-color: #D9CFE4; }
+.nbadge-success { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+.nbadge-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+.nbadge-danger  { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger-border); }
+.nbadge-info    { background: var(--info-bg);    color: var(--info);    border-color: var(--info-border); }
+
+/* ── Card variants ───────────────────────────────────────────────────────── */
+.ncard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.ncard-flat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.ncard-soft { background: var(--brand-purple-soft); border: 1px solid var(--brand-purple-line); border-radius: 14px; }
+
+/* ── Buttons (extends shadcn .btn) ───────────────────────────────────────── */
+.btn { cursor: pointer; }
+.btn-primary { background: var(--brand-purple); color: #fff; }
+.btn-primary:hover { background: var(--brand-purple-hover); }
+
+/* ── Page chrome ─────────────────────────────────────────────────────────── */
+.page-title {
+  font-family: var(--font-heading);
+  font-size: 24px; font-weight: 700; line-height: 1.2;
+  color: var(--foreground); letter-spacing: -0.02em;
+}
+.page-sub { font-size: 14px; color: var(--muted-foreground); margin-top: 4px; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── Table ───────────────────────────────────────────────────────────────── */
+.ntable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.ntable thead th {
+  text-align: left; font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  padding: 10px 16px; background: #FAF8FC; border-bottom: 1px solid var(--border);
+}
+.ntable tbody td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ntable tbody tr:hover { background: #FAF8FC; }
+.ntable tbody tr:last-child td { border-bottom: 0; }
+
+/* ── Avatar (initials) ───────────────────────────────────────────────────── */
+.navatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--brand-purple-tint); color: var(--brand-purple);
+  font-weight: 600; font-size: 13px; flex-shrink: 0;
+  border: 1px solid var(--brand-purple-line);
+}
+.navatar--sm { width: 28px; height: 28px; font-size: 11px; }
+.navatar--lg { width: 48px; height: 48px; font-size: 16px; }
+.navatar--xl { width: 64px; height: 64px; font-size: 22px; }
+
+/* ── Mobile helpers ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hide-md { display: none !important; }
+  .page-title { font-size: 20px; }
+}
+
+/* ── Progress bar ────────────────────────────────────────────────────────── */
+.nprogress { width: 100%; height: 6px; background: #EFEAF6; border-radius: 9999px; overflow: hidden; }
+.nprogress > span { display: block; height: 100%; background: var(--brand-purple); border-radius: inherit; transition: width .3s ease; }
+
+/* keyframes for fade-in */
+@keyframes nfadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.nfadein { animation: nfadein .25s ease-out forwards; }

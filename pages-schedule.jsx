@@ -1,0 +1,45 @@
+// pages-schedule.jsx — API-backed appointment management.
+
+function SchedulePage({onNav,childId}) {
+  const toast=useToast();
+  const [appointments,setAppointments]=useState([]);
+  const [children,setChildren]=useState([]);
+  const [open,setOpen]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
+  const [form,setForm]=useState(()=>newAppointmentForm(childId));
+
+  const load=async()=>{try{setLoading(true);setError("");const [a,c]=await Promise.all([window.NiroggiApi.listAppointments(),window.NiroggiApi.listChildren()]);setAppointments(a||[]);setChildren(c||[]);}catch(e){setError(e.message);}finally{setLoading(false);}};
+  useEffect(()=>{load();},[]);
+  useEffect(()=>{if(childId)setForm(f=>({...f,childId:String(childId)}));},[childId]);
+
+  const submit=async()=>{try{setSaving(true);const invitees=form.invitees.split(",").map(x=>x.trim()).filter(Boolean);await window.NiroggiApi.createAppointment({...form,childId:form.childId?Number(form.childId):null,invitees,recurrenceEndDate:form.recurrenceType==="NONE"?null:(form.recurrenceEndDate||null)});toast({tone:"success",title:"Appointment created",message:"The appointment is now visible in the schedule."});setOpen(false);setForm(newAppointmentForm(childId));await load();}catch(e){toast({tone:"error",title:"Could not create appointment",message:e.message});}finally{setSaving(false);}};
+  const cancel=async id=>{try{await window.NiroggiApi.cancelAppointment(id);toast({tone:"success",title:"Appointment cancelled"});await load();}catch(e){toast({tone:"error",title:"Could not cancel",message:e.message});}};
+
+  return <div className="nfadein">
+    <PageHeader title="Schedule" breadcrumbs={["Operations","Schedule"]} description="Create one-time or recurring appointments and retain invitee details."
+      actions={<Button icon={<I.plus size={14}/>} onClick={()=>setOpen(true)}>New appointment</Button>}/>
+    {error&&<div className="alert alert--destructive" style={{marginBottom:16}}><I.alertCircle size={16}/><div><div className="alert-title">Schedule unavailable</div><div className="alert-desc">{error}</div></div></div>}
+    <Card padding={0}>
+      {loading?<div style={{padding:24}}><Skeleton height={180}/></div>:appointments.length===0?<EmptyState icon={<I.calendar size={28}/>} title="No appointments yet" description="Create the first appointment for a child, caregiver or external invitee." action={<Button onClick={()=>setOpen(true)}>New appointment</Button>}/>:<div style={{overflowX:"auto"}}><table className="ntable"><thead><tr><th>Date & time</th><th>Appointment</th><th>Child</th><th>Purpose</th><th>Status</th><th></th></tr></thead><tbody>{appointments.map(a=><tr key={a.id}><td><strong>{new Date(a.startAt).toLocaleDateString()}</strong><div style={{fontSize:12,color:"var(--muted-foreground)"}}>{new Date(a.startAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} – {new Date(a.endAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</div></td><td>{a.title}{a.recurrenceType!=="NONE"&&<div><Badge tone="info">{window.NiroggiApi.enumLabel(a.recurrenceType)}</Badge></div>}</td><td>{a.childName||"External"}</td><td>{a.purpose}</td><td><Badge tone={a.status==="CANCELLED"?"neutral":"success"}>{window.NiroggiApi.enumLabel(a.status)}</Badge></td><td>{a.status!=="CANCELLED"&&<Button size="sm" variant="outline" onClick={()=>cancel(a.id)}>Cancel</Button>}</td></tr>)}</tbody></table></div>}
+    </Card>
+    <Modal open={open} onClose={()=>setOpen(false)} title="New appointment" description="Date, time, duration and purpose are required." width={680}
+      footer={<><Button variant="outline" onClick={()=>setOpen(false)}>Close</Button><Button disabled={saving} onClick={submit}>{saving?"Creating…":"Create appointment"}</Button></>}>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
+        <Field label="Child"><Select value={form.childId} onChange={e=>setForm(f=>({...f,childId:e.target.value}))}><option value="">External / no child</option>{children.map(c=><option key={c.id} value={c.id}>{c.childName}</option>)}</Select></Field>
+        <Field label="Purpose" required><Select value={form.purpose} onChange={e=>setForm(f=>({...f,purpose:e.target.value}))}>{["Meet and Greet","Onboarding","Caregiver Interview","Child Interview","Follow-Up","Other"].map(x=><option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Title" required><Input value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))}/></Field>
+        <Field label="Recurrence"><Select value={form.recurrenceType} onChange={e=>setForm(f=>({...f,recurrenceType:e.target.value}))}>{["NONE","DAILY","WEEKLY","MONTHLY"].map(x=><option key={x} value={x}>{window.NiroggiApi.enumLabel(x)}</option>)}</Select></Field>
+        <Field label="Start" required><Input type="datetime-local" value={form.startAt} onChange={e=>setForm(f=>({...f,startAt:e.target.value}))}/></Field>
+        <Field label="End" required><Input type="datetime-local" value={form.endAt} onChange={e=>setForm(f=>({...f,endAt:e.target.value}))}/></Field>
+        {form.recurrenceType!=="NONE"&&<Field label="Repeat until"><Input type="date" value={form.recurrenceEndDate} onChange={e=>setForm(f=>({...f,recurrenceEndDate:e.target.value}))}/></Field>}
+        <Field label="Invitee emails" hint="Separate multiple emails with commas"><Input value={form.invitees} onChange={e=>setForm(f=>({...f,invitees:e.target.value}))}/></Field>
+        <div style={{gridColumn:"1 / -1"}}><Field label="Description"><Textarea rows={3} value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))}/></Field></div>
+      </div>
+    </Modal>
+  </div>;
+}
+
+function newAppointmentForm(childId){const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const end=new Date(now.getTime()+60*60*1000);return{childId:childId?String(childId):"",title:"",purpose:"Follow-Up",description:"",startAt:now.toISOString().slice(0,16),endAt:end.toISOString().slice(0,16),recurrenceType:"NONE",recurrenceEndDate:"",invitees:""};}
+Object.assign(window,{SchedulePage});
