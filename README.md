@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Niroggi Coach — Approved UI + Functional Backend Edition
 
 This package combines the project-manager-approved Niroggi visual direction with the existing Spring Boot-connected frontend.
@@ -88,3 +89,6 @@ location.reload();
 ## Important
 
 This package intentionally keeps the real backend-connected workflow pages. The uploaded approved UI prototype used sample data only; replacing all functional files directly with that prototype would disconnect the application from PostgreSQL and the Spring Boot APIs.
+=======
+# niroggi-frontend
+>>>>>>> 50c51504d6729c241eba8844e226a8f4ad9d6b38
