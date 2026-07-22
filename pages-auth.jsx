@@ -48,6 +48,17 @@ function LoginPage({ onLogin }) {
   };
 
   const sendResetLink = async () => {
+
+    if(!email.trim()) {
+        setMessage("Email is required");
+        return;
+    }
+
+    if(!/^\S+@\S+\.\S+$/.test(email)){
+        setMessage("Enter a valid email address");
+        return;
+    }
+
     try {
       setSubmitting(true);
       const msg = await window.NiroggiApi.forgotPassword(email.trim());
@@ -97,10 +108,28 @@ function LoginPage({ onLogin }) {
   };
 
   const updateRegisterField = (field, value) => {
-    setRegisterForm(current => ({ ...current, [field]: value }));
-    setRegisterErrors(current => ({ ...current, [field]: "" }));
+
+    setRegisterForm(current => ({
+        ...current,
+        [field]: value
+    }));
+
+    setRegisterErrors(current => ({
+        ...current,
+        [field]: ""
+    }));
+
     setRegisterError("");
-  };
+
+};
+  const validateEmail = (email) => {
+
+  const emailPattern =
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+  return emailPattern.test(email);
+
+};
 
   const registerCoach = async (e) => {
     e.preventDefault();
@@ -115,11 +144,45 @@ function LoginPage({ onLogin }) {
 
     if (!firstName) errs.firstName = "First name is required";
     if (!lastName) errs.lastName = "Last name is required";
-    if (!registerEmail) errs.email = "Email is required";
-    else if (!/^\S+@\S+\.\S+$/.test(registerEmail)) errs.email = "Enter a valid email address";
+    if (!registerEmail) {
+
+    errs.email = "Email is required";
+
+} else if (!validateEmail(registerEmail)) {
+
+    errs.email = "Enter a valid email address";
+
+} else if (registerEmail.length > 100) {
+
+    errs.email = "Email address is too long";
+
+}
     if (phoneNumber && !/^[0-9+()\-\s]{7,20}$/.test(phoneNumber)) errs.phoneNumber = "Enter a valid phone number";
-    if (!registerForm.password) errs.password = "Password is required";
-    else if (registerForm.password.length < 8) errs.password = "Password must contain at least 8 characters";
+    if (!registerForm.password) {
+
+    errs.password = "Password is required";
+
+} else if (registerForm.password.length < 8) {
+
+    errs.password = "Password must contain at least 8 characters";
+
+} else if (!/[A-Z]/.test(registerForm.password)) {
+
+    errs.password = "Password must contain at least one uppercase letter";
+
+} else if (!/[a-z]/.test(registerForm.password)) {
+
+    errs.password = "Password must contain at least one lowercase letter";
+
+} else if (!/[0-9]/.test(registerForm.password)) {
+
+    errs.password = "Password must contain at least one number";
+
+} else if (!/[!@#$%^&*]/.test(registerForm.password)) {
+
+    errs.password = "Password must contain at least one special character";
+
+}
     if (!registerForm.confirmPassword) errs.confirmPassword = "Confirm your password";
     else if (registerForm.confirmPassword !== registerForm.password) errs.confirmPassword = "Passwords do not match";
 
@@ -151,7 +214,9 @@ function LoginPage({ onLogin }) {
       setRegisterError("");
       setShowRegisterPassword(false);
       setShowConfirmPassword(false);
-      setMessage(`${result}. Sign in with your new account.`);
+      setMessage(
+  `${result?.message || result || "Account created successfully"}. Sign in with your new account.`
+);
     } catch (error) {
       setRegisterError(error.message || "Registration failed. Please try again.");
     } finally {
