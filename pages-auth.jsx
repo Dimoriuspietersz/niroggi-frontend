@@ -142,8 +142,23 @@ function LoginPage({ onLogin }) {
     const phoneNumber = registerForm.phoneNumber.trim();
     const errs = {};
 
-    if (!firstName) errs.firstName = "First name is required";
-    if (!lastName) errs.lastName = "Last name is required";
+    const nameRegex = /^[A-Za-z\s]+$/;
+
+const passwordRegex =
+/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+    if (!firstName) {
+    errs.firstName = "First name is required";
+}
+else if (!nameRegex.test(firstName)) {
+    errs.firstName = "Only letters are allowed";
+}
+    if (!lastName) {
+    errs.lastName = "Last name is required";
+}
+else if (!nameRegex.test(lastName)) {
+    errs.lastName = "Only letters are allowed";
+}
     if (!registerEmail) {
 
     errs.email = "Email is required";
@@ -155,6 +170,10 @@ function LoginPage({ onLogin }) {
 } else if (registerEmail.length > 100) {
 
     errs.email = "Email address is too long";
+
+} else if (registerEmail.includes(" ")) {
+
+    errs.email = "Email cannot contain spaces";
 
 }
     if (phoneNumber && !/^[0-9+()\-\s]{7,20}$/.test(phoneNumber)) errs.phoneNumber = "Enter a valid phone number";
