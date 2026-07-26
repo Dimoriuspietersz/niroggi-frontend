@@ -485,12 +485,63 @@ function AddProspectModal({ open, onClose, onSave }) {
 
   const submit = async () => {
     const errs = {};
-    if (!form.callerName.trim()) errs.callerName = "Caller name is required";
-    if (!form.childName.trim()) errs.childName = "Child name is required";
+    if (!form.callerName.trim()) {
+
+    errs.callerName = "Caller name is required";
+
+}
+else if(!/^[A-Za-z\s]+$/.test(form.callerName)){
+
+    errs.callerName = "Only letters are allowed";
+
+}
+    if (!form.childName.trim()) {
+
+    errs.childName = "Child name is required";
+
+}
+else if (!/^[A-Za-z\s]+$/.test(form.childName.trim())) {
+
+    errs.childName = "Child name can contain only letters";
+
+}
+else if(form.childName.trim().length < 2){
+
+    errs.childName = "Child name must contain at least 2 characters";
+
+}
+    if(form.phone.trim()){
+
+const phoneRegex = /^[0-9+\-\s()]{7,20}$/;
+
+
+if(!phoneRegex.test(form.phone)){
+
+    errs.phone =
+    "Enter a valid phone number";
+
+}
+
+}
     if (!form.childAge || Number(form.childAge) < 1 || Number(form.childAge) > 18) errs.childAge = "Enter an age from 1 to 18";
-    if (!form.caregiverName.trim()) errs.caregiverName = "Caregiver name is required";
+    if (!form.caregiverName.trim()) {
+
+    errs.caregiverName = "Caregiver name is required";
+
+}
+else if(!/^[A-Za-z\s]+$/.test(form.caregiverName)){
+
+    errs.caregiverName = "Only letters are allowed";
+
+}
+    if(form.notes.length > 500){
+
+    errs.notes =
+    "Notes cannot exceed 500 characters";
+
+}
     if (!form.email.trim()) errs.email = "Caregiver email is required";
-    else if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Enter a valid email";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Enter a valid email";
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
