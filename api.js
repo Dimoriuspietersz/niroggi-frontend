@@ -156,6 +156,11 @@
     listConversations: () => request("/messages/conversations"),
     listMessages: (childId) => request(`/messages/child/${childId}`),
     sendMessage: (childId, payload) => request(`/messages/child/${childId}`, { method: "POST", body: JSON.stringify(payload) }),
+    replyMessage: (childId, payload) =>
+      request(`/messages/child/${childId}/reply`, {
+        method:"POST",
+        body:JSON.stringify(payload)
+      }),
     openMessageSocket: (childId, onMessage) => {
       const ws = new WebSocket(`${WS_BASE_URL}/ws/messages?childId=${encodeURIComponent(childId)}`);
       ws.onmessage = (event) => {

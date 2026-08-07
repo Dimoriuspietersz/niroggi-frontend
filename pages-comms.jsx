@@ -6,17 +6,152 @@ function MessagesPage({onNav,childId}) {
   const [active,setActive]=useState(childId?String(childId):"");
   const [messages,setMessages]=useState([]);
   const [text,setText]=useState("");
+  const [replyText,setReplyText]=useState("");
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
+  const [currentUser,setCurrentUser]=useState(null);
 
-  const loadConversations=async()=>{try{const c=await window.NiroggiApi.listConversations();setConversations(c||[]);if(!active&&(childId||c?.[0]?.childId))setActive(String(childId||c[0].childId));}catch(e){setError(e.message);}finally{setLoading(false);}};
-  useEffect(()=>{loadConversations();},[]);
+  const loadConversations = async()=>{
+
+try{
+
+const c = await window.NiroggiApi.listConversations();
+
+
+const user =
+JSON.parse(
+localStorage.getItem("niroggi_user")
+);
+
+
+
+let visible = c || [];
+
+setConversations(visible);
+
+
+
+if(
+ !active &&
+ (childId || visible?.[0]?.childId)
+){
+
+setActive(
+String(
+childId || visible[0].childId
+)
+);
+
+}
+
+
+}
+catch(e){
+
+setError(e.message);
+
+}
+finally{
+
+setLoading(false);
+
+}
+
+};
+  useEffect(()=>{
+
+    const user =
+    JSON.parse(
+        localStorage.getItem("niroggi_user")
+    );
+
+    setCurrentUser(user);
+
+    loadConversations();
+
+},[]);
   useEffect(()=>{if(!active)return;(async()=>{try{setMessages(await window.NiroggiApi.listMessages(active)||[]);}catch(e){setError(e.message);}})();},[active]);
   useEffect(()=>{if(!active)return;const ws=window.NiroggiApi.openMessageSocket(active,(msg)=>{setMessages(list=>list.some(x=>x.id===msg.id)?list:[...list,msg]);loadConversations();});return()=>{try{ws.close();}catch(_){}};},[active]);
 
-  const send=async()=>{if(!text.trim())return;try{const m=await window.NiroggiApi.sendMessage(active,{content:text.trim(),messageType:"TEXT"});setMessages(list=>list.some(x=>x.id===m.id)?list:[...list,m]);setText("");await loadConversations();}catch(e){toast({tone:"error",title:"Message not sent",message:e.message});}};
+  const send = async()=>{
 
-  return <div className="nfadein"><PageHeader title="Messages" breadcrumbs={["Communication","Messages"]} description="Coach-to-family conversation history with real-time WebSocket updates."/>
+if(!text.trim()) return;
+
+
+try{
+
+let m;
+
+
+if(currentUser?.role==="PARENT"){
+
+
+m =
+await window.NiroggiApi.replyMessage(
+active,
+{
+content:text.trim(),
+messageType:"TEXT"
+}
+);
+
+
+}
+else{
+
+
+m =
+await window.NiroggiApi.sendMessage(
+active,
+{
+content:text.trim(),
+messageType:"TEXT"
+}
+);
+
+
+}
+
+
+
+setMessages(
+list =>
+list.some(x=>x.id===m.id)
+?
+list
+:
+[...list,m]
+);
+
+
+setText("");
+
+await loadConversations();
+
+
+}
+catch(e){
+
+toast({
+tone:"error",
+title:"Message not sent",
+message:e.message
+});
+
+}
+
+};
+
+  return <div className="nfadein"><PageHeader
+title="Messages"
+description={
+currentUser?.role==="PARENT"
+?
+"Communication with your child's care coach."
+:
+"Coach-to-family conversation history with real-time WebSocket updates."
+}
+/>
     {error&&<div className="alert alert--destructive" style={{marginBottom:16}}><I.alertCircle size={16}/><div><div className="alert-title">Messages unavailable</div><div className="alert-desc">{error}</div></div></div>}
     <div style={{display:"grid",gridTemplateColumns:"300px minmax(0,1fr)",gap:16}} className="msg-grid"><style>{`@media(max-width:850px){.msg-grid{grid-template-columns:1fr!important}}`}</style>
       <Card padding={0}><div style={{padding:16,borderBottom:"1px solid var(--border)",fontWeight:700}}>Conversations</div>{loading?<div style={{padding:16}}><Skeleton height={120}/></div>:conversations.length===0?<div style={{padding:20,color:"var(--muted-foreground)"}}>No onboarded children yet.</div>:conversations.map(c=><button key={c.childId} onClick={()=>setActive(String(c.childId))} style={{width:"100%",display:"flex",gap:10,padding:14,border:0,borderBottom:"1px solid var(--border)",background:String(c.childId)===active?"var(--brand-purple-soft)":"transparent",textAlign:"left",cursor:"pointer"}}><Avatar name={c.childName}/><div style={{minWidth:0,flex:1}}><div style={{fontWeight:700}}>{c.childName}</div><div style={{fontSize:12,color:"var(--muted-foreground)"}}>{c.caregiverName||"Caregiver"}</div><div style={{fontSize:12,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{c.lastMessage||"No messages yet"}</div></div>{c.unread>0&&<Badge tone="purple">{c.unread}</Badge>}</button>)}</Card>
