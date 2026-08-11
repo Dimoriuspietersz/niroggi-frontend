@@ -123,6 +123,10 @@
     listProspects: async () => pageContent(await request("/prospects?page=0&size=100")),
     createProspect: (payload) => request("/prospects", { method: "POST", body: JSON.stringify(payload) }),
     updateProspect: (id, payload) => request(`/prospects/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+    linkGuardianChild: (childId) =>
+    request(`/guardian/link/${childId}`, {
+        method:"POST"
+    }),
 
     listChildren: async () => pageContent(await request("/children?page=0&size=100")),
     getChild: (id) => request(`/children/${id}`),

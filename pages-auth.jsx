@@ -15,6 +15,7 @@ function LoginPage({ onLogin }) {
     phoneNumber: "",
     password: "",
     confirmPassword: "",
+    role:"PARENT"
   });
   const [registerErrors, setRegisterErrors] = useState({});
   const [registerError, setRegisterError] = useState("");
@@ -134,6 +135,7 @@ function LoginPage({ onLogin }) {
         email: registerEmail,
         password: registerForm.password,
         phoneNumber: phoneNumber || null,
+        role: "PARENT"
       });
 
       setEmail(registerEmail);
@@ -168,7 +170,7 @@ function LoginPage({ onLogin }) {
         </div>
         <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center"}}>
           <div style={{width:"100%",maxWidth:390}}>
-            <Badge tone="purple" icon={<I.shield size={12}/>}>Coach Portal</Badge>
+            <Badge tone="purple" icon={<I.shield size={12}/>}>Niroggi Portal</Badge>
             <h1 style={{fontSize:28,fontWeight:700,marginTop:12,letterSpacing:"-0.02em"}}>{resetToken ? "Reset password" : "Welcome back"}</h1>
             <p style={{color:"var(--muted-foreground)",marginTop:6,marginBottom:28}}>{resetToken ? "Enter a new secure password for your Niroggi account." : "Sign in to manage children, plans, schedules, messages and recordings."}</p>
 
@@ -199,7 +201,7 @@ function LoginPage({ onLogin }) {
                 </div>
                 <Button type="submit" size="lg" disabled={submitting} style={{width:"100%"}} icon={submitting?null:<I.logIn size={16}/>}>{submitting ? "Signing in…" : "Sign in"}</Button>
                 <div style={{fontSize:13,color:"var(--muted-foreground)",textAlign:"center"}}>
-                  New coach?{" "}
+                  New user?{" "}
                   <button
                     type="button"
                     onClick={openRegister}
@@ -277,8 +279,8 @@ function LoginPage({ onLogin }) {
       <Modal
         open={registerOpen}
         onClose={closeRegister}
-        title="Register coach account"
-        description="Create a coach account, then sign in to the Niroggi Coach Portal."
+        title="Register account"
+        description="Create a Niroggi user account, then sign in to the Niroggi Portal."
         width={620}
       >
         <form onSubmit={registerCoach} style={{display:"grid",gap:16}}>
@@ -373,7 +375,7 @@ function LoginPage({ onLogin }) {
           </div>
 
           <div style={{fontSize:12,color:"var(--muted-foreground)",lineHeight:1.5}}>
-            This creates an active coach account. Use a unique email address that is not already registered.
+            This creates an active account. Use a unique email address that is not already registered.
           </div>
 
           <div style={{display:"flex",justifyContent:"flex-end",gap:8,marginTop:4}}>
