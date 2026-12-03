@@ -82,7 +82,16 @@ function OnboardingPage({ onNav, initialProspectId }) {
     const errs = {};
     if (step === 0 && !data.prospectId) errs.prospectId = "Select a prospect";
     if (step === 1) {
-      if (!data.child.name.trim()) errs.cName = "Required";
+      if (!data.child.name.trim()) {
+
+  errs.cName = "Child name is required";
+
+} else if (!/^[\p{L}\p{M} .'’-]+$/u.test(data.child.name.trim())) {
+
+  errs.cName =
+    "Child name can contain letters, spaces, apostrophes and hyphens only";
+
+}
       if (!data.child.age || Number(data.child.age) < 1 || Number(data.child.age) > 18) errs.cAge = "Enter an age from 1 to 18";
       if (!data.child.dob) errs.cDob = "Required";
     } else if (step === 2) {
